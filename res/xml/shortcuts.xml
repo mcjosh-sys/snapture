@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="timer"
+        android:enabled="true"
+        android:icon="@drawable/ic_tile_timer"
+        android:shortcutShortLabel="@string/sc_timer"
+        android:shortcutLongLabel="@string/sc_timer_long">
+        <intent
+            android:action="com.muse.rootscreenshot.CAPTURE"
+            android:targetPackage="com.muse.rootscreenshot"
+            android:targetClass="com.muse.rootscreenshot.CaptureActivity">
+            <extra android:name="mode" android:value="delay" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="timer_long"
+        android:enabled="true"
+        android:icon="@drawable/ic_tile_long"
+        android:shortcutShortLabel="@string/sc_timer_scroll"
+        android:shortcutLongLabel="@string/sc_timer_scroll_long">
+        <intent
+            android:action="com.muse.rootscreenshot.CAPTURE"
+            android:targetPackage="com.muse.rootscreenshot"
+            android:targetClass="com.muse.rootscreenshot.CaptureActivity">
+            <extra android:name="mode" android:value="delay" />
+            <extra android:name="then" android:value="long" />
+        </intent>
+    </shortcut>
+</shortcuts>

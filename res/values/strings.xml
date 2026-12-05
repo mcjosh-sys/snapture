@@ -2,4 +2,11 @@
 <resources>
     <string name="app_name">Root Screenshot</string>
     <string name="tile_label">Screenshot</string>
+    <string name="tile_long">Long screenshot</string>
+    <string name="tile_timer">Timed screenshot</string>
+    <string name="editor_label">Markup</string>
+    <string name="sc_timer">Timer shot</string>
+    <string name="sc_timer_long">Screenshot after countdown</string>
+    <string name="sc_timer_scroll">Timer long shot</string>
+    <string name="sc_timer_scroll_long">Long screenshot after countdown</string>
 </resources>

@@ -3,36 +3,42 @@
 set -e
 cd "$(dirname "$0")"
 
-FW_JAR=/system/framework/framework.jar
 FW_RES=/system/framework/framework-res.apk
+# Compile-time stubs: the device's own framework plus mainline modules whose
+# APIs we use (MediaStore lives in the MediaProvider APEX since Android 11).
+STUB_SRCS="fw:/system/framework/framework.jar mp:/apex/com.android.mediaprovider/javalib/framework-mediaprovider.jar"
 
-# 1. Framework compile stubs (once): device framework dex -> class jars
-if ! ls tools/stubs/fw-*.jar >/dev/null 2>&1; then
-    mkdir -p tools/dex tools/stubs
-    python3 - "$FW_JAR" <<'PY'
+# 1. Framework compile stubs (once per source jar): dex -> class jars
+mkdir -p tools/dex tools/stubs
+for entry in $STUB_SRCS; do
+    tag=${entry%%:*}; jar=${entry#*:}
+    ls tools/stubs/$tag-*.jar >/dev/null 2>&1 && continue
+    python3 - "$jar" "$tag" <<'PY2'
 import sys, zipfile
 z = zipfile.ZipFile(sys.argv[1])
 for n in z.namelist():
     if n.endswith('.dex'):
-        open('tools/dex/' + n, 'wb').write(z.read(n))
-PY
-    for d in tools/dex/classes*.dex; do
-        d2j-dex2jar -f -o "tools/stubs/fw-$(basename "$d" .dex).jar" "$d"
+        open('tools/dex/' + sys.argv[2] + '-' + n, 'wb').write(z.read(n))
+PY2
+    for d in tools/dex/$tag-classes*.dex; do
+        d2j-dex2jar -f -o "tools/stubs/$(basename "$d" .dex).jar" "$d"
     done
-fi
-STUBS=$(ls tools/stubs/fw-*.jar | tr '\n' ':' | sed 's/:$//')
+done
+STUBS=$(ls tools/stubs/*.jar | tr '\n' ':' | sed 's/:$//')
 
 # 2. Resources + manifest
 mkdir -p build/classes build/dex dist signing
+rm -rf build/gen build/classes && mkdir -p build/gen build/classes
 rm -f build/res.zip build/unsigned.apk build/aligned.apk build/classes.jar dist/RootScreenshot.apk
 aapt2 compile --dir res -o build/res.zip
-aapt2 link -o build/unsigned.apk -I "$FW_RES" --manifest AndroidManifest.xml build/res.zip
+aapt2 link -o build/unsigned.apk -I "$FW_RES" --manifest AndroidManifest.xml --java build/gen build/res.zip
 
 # 3. Compile + dex
-javac -source 8 -target 8 -cp "$STUBS" -d build/classes src/com/muse/rootscreenshot/*.java
+javac -source 8 -target 8 -nowarn -cp "$STUBS" -d build/classes \
+    src/com/muse/rootscreenshot/*.java build/gen/com/muse/rootscreenshot/R.java
 jar cf build/classes.jar -C build/classes .
 D8_CP=""
-for j in tools/stubs/fw-*.jar; do D8_CP="$D8_CP --classpath $j"; done
+for j in tools/stubs/*.jar; do D8_CP="$D8_CP --classpath $j"; done
 d8 --min-api 24 --output build/dex $D8_CP build/classes.jar
 
 # 4. Pack dex, align
