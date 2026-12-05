@@ -18,12 +18,37 @@ final class Shooter {
     private static final ExecutorService EXEC = Executors.newSingleThreadExecutor();
     private static final Handler UI = new Handler(Looper.getMainLooper());
 
+    /** Completion callback with the saved item, or null on failure. Main thread. */
+    interface Done {
+        void finished(Uri uri);
+    }
+
     private Shooter() {
     }
 
+    private static Done wrap(final Runnable r) {
+        return r == null ? null : uri -> r.run();
+    }
+
+    static void shoot(Context c, Runnable done) {
+        shoot(c, wrap(done));
+    }
+
+    static void shootLong(Context c, Uri replace, Runnable done) {
+        shootLong(c, replace, wrap(done));
+    }
+
+    /** Saves an image handed to us by the system (Recents screenshot). */
+    static void saveProvided(Context c, final Bitmap b, final Done done) {
+        final Context app = c.getApplicationContext();
+        EXEC.execute(() -> {
+            UI.post(() -> Feedback.shutter(app));
+            save(app, b, null, done);
+        });
+    }
 
     /** Instant capture; done (may be null) runs on the main thread afterwards. */
-    static void shoot(Context c, final Runnable done) {
+    static void shoot(Context c, final Done done) {
         final Context app = c.getApplicationContext();
         EXEC.execute(() -> {
             Bitmap b;
@@ -39,7 +64,7 @@ final class Shooter {
     }
 
     /** Scrolling capture of the app underneath; replaces `replace` if given. */
-    static void shootLong(Context c, final Uri replace, final Runnable done) {
+    static void shootLong(Context c, final Uri replace, final Done done) {
         final Context app = c.getApplicationContext();
         EXEC.execute(() -> {
             Bitmap b;
@@ -62,7 +87,7 @@ final class Shooter {
         });
     }
 
-    private static void save(final Context app, Bitmap b, Uri replace, final Runnable done) {
+    private static void save(final Context app, Bitmap b, Uri replace, final Done done) {
         try {
             b = cropBars(app, b);
             final Uri u = Store.save(app, b, "Screenshot");
@@ -74,7 +99,7 @@ final class Shooter {
             UI.post(() -> {
                 announce(app, u, thumb);
                 if (done != null) {
-                    done.run();
+                    done.finished(u);
                 }
             });
         } catch (Exception e) {
@@ -93,13 +118,13 @@ final class Shooter {
         }
     }
 
-    private static void fail(final Context app, final Exception e, final Runnable done) {
+    private static void fail(final Context app, final Exception e, final Done done) {
         UI.post(() -> {
             Log.w(TAG, "capture failed", e);
             String m = e.getMessage();
             Overlays.message(app, "Screenshot failed: " + (m != null ? m : e.getClass().getSimpleName()));
             if (done != null) {
-                done.run();
+                done.finished(null);
             }
         });
     }

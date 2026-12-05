@@ -84,10 +84,16 @@ final class Overlays {
         }
     }
 
-    /** Removes the preview and cancels a running countdown. */
-    static void dismissAll(Context c) {
+    /** Removes the preview and cancels a running countdown. True if anything was on screen. */
+    static boolean dismissAll(Context c) {
+        boolean shown = preview != null || countdownView != null || message != null;
         dismissPreview(c);
         cancelCountdown(c);
+        if (message != null) {
+            remove(c, message);
+            message = null;
+        }
+        return shown;
     }
 
     // -------------------------------------------------------------- message

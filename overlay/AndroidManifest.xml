@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Static framework overlay: route system screenshots (power + volume down,
+     Recents, accessibility) to Snapture instead of SystemUI. Installed as a
+     preinstalled overlay by the Snapture KernelSU module. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.mcjosh.snapture.overlay.android"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35" />
+    <overlay
+        android:isStatic="true"
+        android:priority="999"
+        android:targetPackage="android" />
+    <application android:hasCode="false" android:label="Snapture screenshot overlay" />
+</manifest>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="config_screenshotServiceComponent" translatable="false">com.mcjosh.snapture/com.mcjosh.snapture.SystemScreenshotService</string>
+</resources>

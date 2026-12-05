@@ -1,0 +1,6 @@
+id=snapture_system_screenshot
+name=Snapture system screenshots
+version=v1.0
+versionCode=1
+author=McJosh
+description=Routes power + volume-down, Recents and accessibility screenshots to the Snapture app. Disable this module and reboot to restore the stock screenshot UI.

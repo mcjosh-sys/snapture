@@ -54,10 +54,10 @@ public class CaptureActivity extends Activity {
                 Overlays.countdown(app, secs, thenLong, () -> {
                     if (thenLong) {
                         if (!CaptureService.startLong(app, null, 250)) {
-                            Shooter.shootLong(app, null, null);
+                            Shooter.shootLong(app, null, (Runnable) null);
                         }
                     } else {
-                        Shooter.shoot(app, null);
+                        Shooter.shoot(app, (Runnable) null);
                     }
                 });
                 finish();
@@ -68,9 +68,9 @@ public class CaptureActivity extends Activity {
             final boolean asLong = thenLong;
             UI.postDelayed(() -> {
                 if (asLong) {
-                    Shooter.shootLong(app, null, null);
+                    Shooter.shootLong(app, null, (Runnable) null);
                 } else {
-                    Shooter.shoot(app, null);
+                    Shooter.shoot(app, (Runnable) null);
                 }
             }, secs * 1000L);
             finish();
@@ -83,7 +83,7 @@ public class CaptureActivity extends Activity {
             // gestures could not reach the app while we are on top. Leave now;
             // a short foreground service does the work.
             if (!CaptureService.startLong(app, replace, delay)) {
-                UI.postDelayed(() -> Shooter.shootLong(app, replace, null), delay);
+                UI.postDelayed(() -> Shooter.shootLong(app, replace, (Runnable) null), delay);
             }
             finish();
             return;

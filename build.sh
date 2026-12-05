@@ -54,8 +54,24 @@ fi
 apksigner sign --ks signing/debug.keystore --ks-pass pass:android --key-pass pass:android \
     --ks-key-alias androiddebugkey --out dist/Snapture.apk build/aligned.apk
 
+# 6. Framework overlay + KernelSU module (system screenshots -> Snapture)
+rm -rf build/overlay && mkdir -p build/overlay
+aapt2 compile --dir overlay/res -o build/overlay/res.zip
+aapt2 link -o build/overlay/unsigned.apk -I "$FW_RES" --manifest overlay/AndroidManifest.xml build/overlay/res.zip
+python3 tools/zipalign.py build/overlay/unsigned.apk build/overlay/aligned.apk
+apksigner sign --ks signing/debug.keystore --ks-pass pass:android --key-pass pass:android \
+    --ks-key-alias androiddebugkey --out build/overlay/SnaptureScreenshotOverlay.apk build/overlay/aligned.apk
+rm -f build/overlay/SnaptureScreenshotOverlay.apk.idsig dist/Snapture-SystemScreenshot-module.zip
+python3 - <<'PY2'
+import zipfile
+with zipfile.ZipFile('dist/Snapture-SystemScreenshot-module.zip', 'w', zipfile.ZIP_DEFLATED) as z:
+    z.write('module/module.prop', 'module.prop')
+    z.write('build/overlay/SnaptureScreenshotOverlay.apk',
+            'system/product/overlay/SnaptureScreenshotOverlay.apk', zipfile.ZIP_STORED)
+PY2
+
 echo "=== verify ==="
 apksigner verify --verbose dist/Snapture.apk
 echo "=== badging ==="
 aapt dump badging dist/Snapture.apk | head -n 12
-ls -lh dist/Snapture.apk
+ls -lh dist/Snapture.apk dist/Snapture-SystemScreenshot-module.zip
