@@ -26,10 +26,34 @@ PY2
 done
 STUBS=$(ls tools/stubs/*.jar | tr '\n' ':' | sed 's/:$//')
 
+# 0. Signing key. Releases use a password-protected key kept OUTSIDE the repo:
+#      SNAPTURE_KEYSTORE       keystore path (default ~/.config/snapture/release.jks)
+#      SNAPTURE_KEYSTORE_PASS  its password (env var, or exported from
+#                              ~/.config/snapture/signing.env)
+#      SNAPTURE_KEY_ALIAS      key alias (default snapture)
+#    Without them, a local debug key (signing/, git-ignored) is used so anyone
+#    can build. Passwords are passed to apksigner via env:, never on argv.
+CFG="$HOME/.config/snapture"
+if [ -z "$SNAPTURE_KEYSTORE_PASS" ] && [ -f "$CFG/signing.env" ]; then . "$CFG/signing.env"; fi
+KS="${SNAPTURE_KEYSTORE:-$CFG/release.jks}"
+if [ -f "$KS" ] && [ -n "$SNAPTURE_KEYSTORE_PASS" ]; then
+    export SNAPTURE_KEYSTORE_PASS
+    SIGN_ARGS="--ks $KS --ks-pass env:SNAPTURE_KEYSTORE_PASS --ks-key-alias ${SNAPTURE_KEY_ALIAS:-snapture}"
+    echo "Signing with release key: $KS"
+else
+    mkdir -p signing
+    if [ ! -f signing/debug.keystore ]; then
+        keytool -genkeypair -keystore signing/debug.keystore -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Snapture Debug,O=McJosh,C=US"
+    fi
+    SIGN_ARGS="--ks signing/debug.keystore --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey"
+    echo "WARNING: release key not found; signing with the local DEBUG key"
+fi
+
 # 1b. Framework overlays (signed like the app). The Recents snapshot variants
 #     are also bundled as app assets so Snapture can swap them at runtime.
-sign() { apksigner sign --ks signing/debug.keystore --ks-pass pass:android --key-pass pass:android \
-    --ks-key-alias androiddebugkey --out "$2" "$1" && rm -f "$2.idsig"; }
+sign() { apksigner sign $SIGN_ARGS --out "$2" "$1" && rm -f "$2.idsig"; }
 rm -rf build/overlay build/assets && mkdir -p build/overlay build/assets dist
 aapt2 compile --dir overlay/res -o build/overlay/res.zip
 aapt2 link -o build/overlay/unsigned.apk -I "$FW_RES" --manifest overlay/AndroidManifest.xml build/overlay/res.zip
@@ -51,7 +75,7 @@ XML
 done
 
 # 2. Resources + manifest
-mkdir -p build/classes build/dex dist signing
+mkdir -p build/classes build/dex dist
 rm -rf build/gen build/classes && mkdir -p build/gen build/classes
 rm -f build/res.zip build/unsigned.apk build/aligned.apk build/classes.jar dist/Snapture.apk
 aapt2 compile --dir res -o build/res.zip
@@ -69,14 +93,9 @@ d8 --min-api 24 --output build/dex $D8_CP build/classes.jar
 (cd build/dex && aapt add ../unsigned.apk classes.dex)
 python3 tools/zipalign.py build/unsigned.apk build/aligned.apk
 
-# 5. Sign (local debug key, generated once)
-if [ ! -f signing/debug.keystore ]; then
-    keytool -genkeypair -keystore signing/debug.keystore -storepass android -keypass android \
-        -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
-        -dname "CN=Snapture,O=McJosh,C=US"
-fi
-apksigner sign --ks signing/debug.keystore --ks-pass pass:android --key-pass pass:android \
-    --ks-key-alias androiddebugkey --out dist/Snapture.apk build/aligned.apk
+# 5. Sign
+apksigner sign $SIGN_ARGS --out dist/Snapture.apk build/aligned.apk
+rm -f dist/Snapture.apk.idsig
 
 # 6. KernelSU module: screenshot overlay + default (full) Recents snapshot overlay
 rm -f dist/Snapture-SystemScreenshot-module.zip
@@ -92,7 +111,7 @@ with zipfile.ZipFile('dist/Snapture-SystemScreenshot-module.zip', 'w', zipfile.Z
 PY2
 
 echo "=== verify ==="
-apksigner verify --verbose dist/Snapture.apk
+apksigner verify --verbose --print-certs dist/Snapture.apk | grep -E "Verifies|v3 scheme|certificate DN|SHA-256"
 echo "=== badging ==="
 aapt dump badging dist/Snapture.apk | head -n 12
 ls -lh dist/Snapture.apk dist/Snapture-SystemScreenshot-module.zip

@@ -62,7 +62,22 @@ Outputs:
 | `dist/Snapture.apk` | The app |
 | `dist/Snapture-SystemScreenshot-module.zip` | KernelSU module |
 
-On first run `build.sh` converts `/system/framework/framework.jar` and the MediaProvider APEX jar into compile stubs (`tools/stubs`, git-ignored). It also creates a local signing key in `signing/` (git-ignored, never committed). APKs you build therefore have a different signature from the release APKs, so uninstall the release build before installing your own.
+On first run `build.sh` converts `/system/framework/framework.jar` and the MediaProvider APEX jar into compile stubs (`tools/stubs`, git-ignored).
+
+### Signing
+
+Releases are signed with a password-protected release key that is kept outside the repository. `build.sh` uses it when it finds:
+
+| Variable | Default |
+|---|---|
+| `SNAPTURE_KEYSTORE` | `~/.config/snapture/release.jks` |
+| `SNAPTURE_KEYSTORE_PASS` | read from the environment, or exported by `~/.config/snapture/signing.env` |
+| `SNAPTURE_KEY_ALIAS` | `snapture` |
+
+The password goes to `apksigner` through `env:` and never appears on a command line. Without a release key, `build.sh` signs with a local debug key in `signing/` (git-ignored) and prints a warning. APKs built that way can't update an installed release build: uninstall it first.
+
+Release signing certificate (SHA-256), from Snapture 2.2.0 onward:
+`53:77:7C:32:E6:41:9B:9B:F4:D2:09:CA:4B:65:9B:C2:1D:97:9B:35:01:70:B7:25:5E:7F:F5:B0:4E:7B:D9:3B`
 
 Regression scripts (run as root on the device):
 
