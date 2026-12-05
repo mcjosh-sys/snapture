@@ -1,4 +1,4 @@
-package com.muse.rootscreenshot;
+package com.mcjosh.snapture;
 
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;

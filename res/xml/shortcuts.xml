@@ -7,9 +7,9 @@
         android:shortcutShortLabel="@string/sc_timer"
         android:shortcutLongLabel="@string/sc_timer_long">
         <intent
-            android:action="com.muse.rootscreenshot.CAPTURE"
-            android:targetPackage="com.muse.rootscreenshot"
-            android:targetClass="com.muse.rootscreenshot.CaptureActivity">
+            android:action="com.mcjosh.snapture.CAPTURE"
+            android:targetPackage="com.mcjosh.snapture"
+            android:targetClass="com.mcjosh.snapture.CaptureActivity">
             <extra android:name="mode" android:value="delay" />
         </intent>
     </shortcut>
@@ -20,9 +20,9 @@
         android:shortcutShortLabel="@string/sc_timer_scroll"
         android:shortcutLongLabel="@string/sc_timer_scroll_long">
         <intent
-            android:action="com.muse.rootscreenshot.CAPTURE"
-            android:targetPackage="com.muse.rootscreenshot"
-            android:targetClass="com.muse.rootscreenshot.CaptureActivity">
+            android:action="com.mcjosh.snapture.CAPTURE"
+            android:targetPackage="com.mcjosh.snapture"
+            android:targetClass="com.mcjosh.snapture.CaptureActivity">
             <extra android:name="mode" android:value="delay" />
             <extra android:name="then" android:value="long" />
         </intent>

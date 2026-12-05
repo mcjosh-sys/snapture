@@ -10,10 +10,10 @@
 #      (shell-launch artifact); a real tile tap returns to the prior app.
 #      Always eyeball the produced PNG: it must show Settings, not Root.
 # Usage: su -c "sh /path/to/verify.sh [apk]"
-PKG=com.muse.rootscreenshot
+PKG=com.mcjosh.snapture
 SHOTS=/storage/emulated/0/Pictures/Screenshots
 HERE=$(cd "$(dirname "$0")" && pwd)
-APK=${1:-$HERE/dist/RootScreenshot.apk}
+APK=${1:-$HERE/dist/Snapture.apk}
 
 crashes() {
     /system/bin/dumpsys activity exit-info "$PKG" 2>/dev/null | grep -c "reason=4 (APP CRASH" || true

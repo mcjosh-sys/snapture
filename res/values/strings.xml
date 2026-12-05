@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Root Screenshot</string>
+    <string name="app_name">Snapture</string>
     <string name="tile_label">Screenshot</string>
     <string name="tile_long">Long screenshot</string>
     <string name="tile_timer">Timed screenshot</string>

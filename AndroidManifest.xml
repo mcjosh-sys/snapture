@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.muse.rootscreenshot"
+    package="com.mcjosh.snapture"
     android:versionCode="4"
     android:versionName="2.0.0">
 
@@ -44,7 +44,7 @@
             android:exported="false"
             android:launchMode="singleTop"
             android:noHistory="true"
-            android:taskAffinity="com.muse.rootscreenshot.capture"
+            android:taskAffinity="com.mcjosh.snapture.capture"
             android:theme="@style/CaptureTheme" />
 
         <activity
@@ -53,7 +53,7 @@
             android:excludeFromRecents="true"
             android:exported="true"
             android:label="@string/editor_label"
-            android:taskAffinity="com.muse.rootscreenshot.editor"
+            android:taskAffinity="com.mcjosh.snapture.editor"
             android:theme="@style/EditorTheme">
             <intent-filter>
                 <action android:name="android.intent.action.EDIT" />

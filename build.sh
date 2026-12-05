@@ -1,5 +1,5 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Builds dist/RootScreenshot.apk. Requires: openjdk, aapt, aapt2, d8, apksigner, dex2jar (Termux pkgs).
+# Builds dist/Snapture.apk. Requires: openjdk, aapt, aapt2, d8, apksigner, dex2jar (Termux pkgs).
 set -e
 cd "$(dirname "$0")"
 
@@ -29,13 +29,13 @@ STUBS=$(ls tools/stubs/*.jar | tr '\n' ':' | sed 's/:$//')
 # 2. Resources + manifest
 mkdir -p build/classes build/dex dist signing
 rm -rf build/gen build/classes && mkdir -p build/gen build/classes
-rm -f build/res.zip build/unsigned.apk build/aligned.apk build/classes.jar dist/RootScreenshot.apk
+rm -f build/res.zip build/unsigned.apk build/aligned.apk build/classes.jar dist/Snapture.apk
 aapt2 compile --dir res -o build/res.zip
 aapt2 link -o build/unsigned.apk -I "$FW_RES" --manifest AndroidManifest.xml --java build/gen build/res.zip
 
 # 3. Compile + dex
 javac -source 8 -target 8 -nowarn -cp "$STUBS" -d build/classes \
-    src/com/muse/rootscreenshot/*.java build/gen/com/muse/rootscreenshot/R.java
+    src/com/mcjosh/snapture/*.java build/gen/com/mcjosh/snapture/R.java
 jar cf build/classes.jar -C build/classes .
 D8_CP=""
 for j in tools/stubs/*.jar; do D8_CP="$D8_CP --classpath $j"; done
@@ -49,13 +49,13 @@ python3 tools/zipalign.py build/unsigned.apk build/aligned.apk
 if [ ! -f signing/debug.keystore ]; then
     keytool -genkeypair -keystore signing/debug.keystore -storepass android -keypass android \
         -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
-        -dname "CN=Root Screenshot,O=Muse,C=US"
+        -dname "CN=Snapture,O=McJosh,C=US"
 fi
 apksigner sign --ks signing/debug.keystore --ks-pass pass:android --key-pass pass:android \
-    --ks-key-alias androiddebugkey --out dist/RootScreenshot.apk build/aligned.apk
+    --ks-key-alias androiddebugkey --out dist/Snapture.apk build/aligned.apk
 
 echo "=== verify ==="
-apksigner verify --verbose dist/RootScreenshot.apk
+apksigner verify --verbose dist/Snapture.apk
 echo "=== badging ==="
-aapt dump badging dist/RootScreenshot.apk | head -n 12
-ls -lh dist/RootScreenshot.apk
+aapt dump badging dist/Snapture.apk | head -n 12
+ls -lh dist/Snapture.apk

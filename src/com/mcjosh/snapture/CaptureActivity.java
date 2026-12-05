@@ -1,4 +1,4 @@
-package com.muse.rootscreenshot;
+package com.mcjosh.snapture;
 
 import android.app.Activity;
 import android.content.Context;

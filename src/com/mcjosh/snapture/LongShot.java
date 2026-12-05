@@ -1,4 +1,4 @@
-package com.muse.rootscreenshot;
+package com.mcjosh.snapture;
 
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -233,8 +233,8 @@ final class LongShot {
             }
         }
         int bm = best < 0 ? 0 : match[best], bt = best < 0 ? 0 : total[best];
-        if (android.util.Log.isLoggable("RootScreenshot", android.util.Log.DEBUG)) {
-            android.util.Log.d("RootScreenshot", "findShift body=" + y0 + ".." + y1 + " best=" + best
+        if (android.util.Log.isLoggable("Snapture", android.util.Log.DEBUG)) {
+            android.util.Log.d("Snapture", "findShift body=" + y0 + ".." + y1 + " best=" + best
                     + " match=" + bm + "/" + bt + " second=" + second + " expected=" + expected);
         }
         if (best < 0 || bm < MIN_MATCH_ROWS || bm < bt * 0.5 || bm < second * 2) {

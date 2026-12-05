@@ -1,4 +1,4 @@
-package com.muse.rootscreenshot;
+package com.mcjosh.snapture;
 
 import android.app.Activity;
 import android.app.StatusBarManager;
@@ -173,7 +173,7 @@ public class MainActivity extends Activity {
                 rootOk = id != null;
                 rootStatus.setText(rootOk
                         ? "✅ Root granted"
-                        : "❌ Root not granted. In KernelSU Manager, enable root for Root Screenshot, "
+                        : "❌ Root not granted. In KernelSU Manager, enable root for Snapture, "
                         + "then reopen this screen.");
                 updateOverlayStatus();
                 if (rootOk && !Overlays.canDraw(this)) {

@@ -1,4 +1,4 @@
-package com.muse.rootscreenshot;
+package com.mcjosh.snapture;
 
 import android.content.Context;
 import android.content.res.Resources;
@@ -14,7 +14,7 @@ import java.util.concurrent.Executors;
 /** Capture pipeline: grab -> feedback -> crop -> save -> preview. */
 final class Shooter {
 
-    static final String TAG = "RootScreenshot";
+    static final String TAG = "Snapture";
     private static final ExecutorService EXEC = Executors.newSingleThreadExecutor();
     private static final Handler UI = new Handler(Looper.getMainLooper());
 

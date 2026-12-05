@@ -1,4 +1,4 @@
-package com.muse.rootscreenshot;
+package com.mcjosh.snapture;
 
 public class ScreenshotTileService extends TileBase {
     @Override
