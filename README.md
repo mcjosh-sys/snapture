@@ -107,3 +107,7 @@ module/                      KernelSU module.prop
 | 1.0.2 | — | Original *Root Screenshot*: Quick Settings tile, `su screencap -p` |
 
 Snapture 2.0.0 was renamed from Root Screenshot. Its package changed from `com.muse.rootscreenshot` to `com.mcjosh.snapture`, so it installs as a separate app: re-grant root and re-add the tiles.
+
+## License
+
+[MIT](LICENSE) © 2026 Joshua Olushola
