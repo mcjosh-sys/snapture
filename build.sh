@@ -26,12 +26,36 @@ PY2
 done
 STUBS=$(ls tools/stubs/*.jar | tr '\n' ':' | sed 's/:$//')
 
+# 1b. Framework overlays (signed like the app). The Recents snapshot variants
+#     are also bundled as app assets so Snapture can swap them at runtime.
+sign() { apksigner sign --ks signing/debug.keystore --ks-pass pass:android --key-pass pass:android \
+    --ks-key-alias androiddebugkey --out "$2" "$1" && rm -f "$2.idsig"; }
+rm -rf build/overlay build/assets && mkdir -p build/overlay build/assets dist
+aapt2 compile --dir overlay/res -o build/overlay/res.zip
+aapt2 link -o build/overlay/unsigned.apk -I "$FW_RES" --manifest overlay/AndroidManifest.xml build/overlay/res.zip
+python3 tools/zipalign.py build/overlay/unsigned.apk build/overlay/aligned.apk
+sign build/overlay/aligned.apk build/overlay/SnaptureScreenshotOverlay.apk
+for variant in full:1.0 low:0.5; do
+    name=${variant%%:*}; scale=${variant#*:}; d=build/overlay/snapshot_$name
+    mkdir -p $d/res/values
+    cat > $d/res/values/config.xml <<XML
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="config_highResTaskSnapshotScale" format="float" type="dimen">$scale</item>
+</resources>
+XML
+    aapt2 compile --dir $d/res -o $d/res.zip
+    aapt2 link -o $d/unsigned.apk -I "$FW_RES" --manifest overlay-snapshot/AndroidManifest.xml $d/res.zip
+    python3 tools/zipalign.py $d/unsigned.apk $d/aligned.apk
+    sign $d/aligned.apk build/assets/snapshot_$name.apk
+done
+
 # 2. Resources + manifest
 mkdir -p build/classes build/dex dist signing
 rm -rf build/gen build/classes && mkdir -p build/gen build/classes
 rm -f build/res.zip build/unsigned.apk build/aligned.apk build/classes.jar dist/Snapture.apk
 aapt2 compile --dir res -o build/res.zip
-aapt2 link -o build/unsigned.apk -I "$FW_RES" --manifest AndroidManifest.xml --java build/gen build/res.zip
+aapt2 link -o build/unsigned.apk -I "$FW_RES" --manifest AndroidManifest.xml --java build/gen -A build/assets build/res.zip
 
 # 3. Compile + dex
 javac -source 8 -target 8 -nowarn -cp "$STUBS" -d build/classes \
@@ -54,20 +78,17 @@ fi
 apksigner sign --ks signing/debug.keystore --ks-pass pass:android --key-pass pass:android \
     --ks-key-alias androiddebugkey --out dist/Snapture.apk build/aligned.apk
 
-# 6. Framework overlay + KernelSU module (system screenshots -> Snapture)
-rm -rf build/overlay && mkdir -p build/overlay
-aapt2 compile --dir overlay/res -o build/overlay/res.zip
-aapt2 link -o build/overlay/unsigned.apk -I "$FW_RES" --manifest overlay/AndroidManifest.xml build/overlay/res.zip
-python3 tools/zipalign.py build/overlay/unsigned.apk build/overlay/aligned.apk
-apksigner sign --ks signing/debug.keystore --ks-pass pass:android --key-pass pass:android \
-    --ks-key-alias androiddebugkey --out build/overlay/SnaptureScreenshotOverlay.apk build/overlay/aligned.apk
-rm -f build/overlay/SnaptureScreenshotOverlay.apk.idsig dist/Snapture-SystemScreenshot-module.zip
+# 6. KernelSU module: screenshot overlay + default (full) Recents snapshot overlay
+rm -f dist/Snapture-SystemScreenshot-module.zip
 python3 - <<'PY2'
 import zipfile
 with zipfile.ZipFile('dist/Snapture-SystemScreenshot-module.zip', 'w', zipfile.ZIP_DEFLATED) as z:
     z.write('module/module.prop', 'module.prop')
+    z.writestr('snapshot_scale', 'full\n')
     z.write('build/overlay/SnaptureScreenshotOverlay.apk',
             'system/product/overlay/SnaptureScreenshotOverlay.apk', zipfile.ZIP_STORED)
+    z.write('build/assets/snapshot_full.apk',
+            'system/product/overlay/SnaptureSnapshotOverlay.apk', zipfile.ZIP_STORED)
 PY2
 
 echo "=== verify ==="

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Static framework overlay: resolution of Recents task snapshots, which the
+     Recents "Screenshot" button saves. Built in two variants (full = 1.0x,
+     low = 0.5x) that Snapture swaps inside its KernelSU module; removing it
+     restores the ROM default. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.mcjosh.snapture.overlay.snapshot"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35" />
+    <overlay
+        android:isStatic="true"
+        android:priority="998"
+        android:targetPackage="android" />
+    <application android:hasCode="false" android:label="Snapture Recents snapshot overlay" />
+</manifest>

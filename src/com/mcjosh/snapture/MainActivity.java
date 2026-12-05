@@ -39,6 +39,10 @@ public class MainActivity extends Activity {
     private Button grantBtn;
     private GridLayout grid;
     private TextView recentEmpty;
+    private TextView moduleStatus, snapStatus;
+    private RadioGroup snapGroup;
+    private Button rebootBtn;
+    private boolean bindingSnap;
     private int pad, accent, surface, textSecondary;
     private boolean rootOk;
 
@@ -114,6 +118,45 @@ public class MainActivity extends Activity {
         grid.setColumnCount(3);
         rec.addView(grid);
 
+        // System integration (KernelSU module)
+        header(col, "System screenshots");
+        LinearLayout sys = card(col);
+        moduleStatus = new TextView(this);
+        moduleStatus.setTextSize(15);
+        sys.addView(moduleStatus);
+        TextView rl = new TextView(this);
+        rl.setText("Recents screenshot resolution");
+        rl.setTextSize(15);
+        rl.setPadding(0, Ui.dp(this, 12), 0, 0);
+        sys.addView(rl);
+        snapGroup = new RadioGroup(this);
+        snapGroup.setOrientation(RadioGroup.HORIZONTAL);
+        String[] snapLabels = {"Full 1.0×", "Stock", "Low 0.5×"};
+        final String[] snapModes = {SystemTweaks.FULL, SystemTweaks.STOCK, SystemTweaks.LOW};
+        for (int i = 0; i < snapModes.length; i++) {
+            RadioButton rb = new RadioButton(this);
+            rb.setText(snapLabels[i]);
+            rb.setTag(snapModes[i]);
+            rb.setId(View.generateViewId());
+            rb.setPadding(0, 0, Ui.dp(this, 14), 0);
+            final String mode = snapModes[i];
+            rb.setOnCheckedChangeListener((b, on) -> {
+                if (on && !bindingSnap) {
+                    setSnapshotScale(mode);
+                }
+            });
+            snapGroup.addView(rb);
+        }
+        sys.addView(snapGroup);
+        snapStatus = small("");
+        sys.addView(snapStatus);
+        rebootBtn = button("Reboot now to apply", v -> confirmReboot());
+        rebootBtn.setVisibility(View.GONE);
+        sys.addView(rebootBtn);
+        sys.addView(small("The Recents \"Screenshot\" button saves the snapshot Android keeps for each app. "
+                + "Full saves 1080×2400 screenshots but every Recents snapshot uses about twice the memory; "
+                + "Low saves memory but makes Recents previews and those screenshots blurrier."));
+
         // Settings
         header(col, "After capture");
         LinearLayout s1 = card(col);
@@ -150,6 +193,61 @@ public class MainActivity extends Activity {
         super.onResume();
         refreshStatus();
         loadRecent();
+        refreshSystem();
+    }
+
+    private void refreshSystem() {
+        moduleStatus.setText("Checking KernelSU module…");
+        io.execute(() -> {
+            final SystemTweaks.State st = SystemTweaks.read();
+            runOnUiThread(() -> showSystem(st));
+        });
+    }
+
+    private void showSystem(SystemTweaks.State st) {
+        if (!st.module) {
+            moduleStatus.setText("⚪ Snapture KernelSU module not installed. Install "
+                    + "Snapture-SystemScreenshot-module.zip in KernelSU Manager to make power + volume down "
+                    + "use Snapture.");
+        } else if (st.screenshotsActive) {
+            moduleStatus.setText("✅ Power + volume down, Recents and accessibility screenshots use Snapture");
+        } else {
+            moduleStatus.setText("⏳ Module installed; reboot to activate");
+        }
+        bindingSnap = true;
+        for (int i = 0; i < snapGroup.getChildCount(); i++) {
+            RadioButton rb = (RadioButton) snapGroup.getChildAt(i);
+            rb.setEnabled(st.module);
+            rb.setChecked(st.configured.equals(rb.getTag()));
+        }
+        bindingSnap = false;
+        String now = st.active > 0 ? "In use now: " + st.active + "×" : "";
+        boolean pending = st.rebootPending();
+        snapStatus.setText(now + (pending ? " · reboot to apply your choice" : ""));
+        rebootBtn.setVisibility(pending ? View.VISIBLE : View.GONE);
+    }
+
+    private void setSnapshotScale(final String mode) {
+        snapStatus.setText("Applying…");
+        io.execute(() -> {
+            final String err = SystemTweaks.setSnapshotScale(this, mode);
+            final SystemTweaks.State st = SystemTweaks.read();
+            runOnUiThread(() -> {
+                if (err != null) {
+                    Toast.makeText(this, err, Toast.LENGTH_LONG).show();
+                }
+                showSystem(st);
+            });
+        });
+    }
+
+    private void confirmReboot() {
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("Reboot now?")
+                .setMessage("The new Recents screenshot resolution applies after a restart.")
+                .setPositiveButton("Reboot", (d, w) -> io.execute(SystemTweaks::reboot))
+                .setNegativeButton("Later", null)
+                .show();
     }
 
     @Override
