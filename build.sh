@@ -97,17 +97,24 @@ python3 tools/zipalign.py build/unsigned.apk build/aligned.apk
 apksigner sign $SIGN_ARGS --out dist/Snapture.apk build/aligned.apk
 rm -f dist/Snapture.apk.idsig
 
-# 6. KernelSU module: screenshot overlay + default (full) Recents snapshot overlay
+# 6. Root-manager module (APatch / KernelSU / Magisk): screenshot overlay, both
+#    Recents snapshot variants and an installer that keeps the user's choice.
 rm -f dist/Snapture-SystemScreenshot-module.zip
 python3 - <<'PY2'
 import zipfile
-with zipfile.ZipFile('dist/Snapture-SystemScreenshot-module.zip', 'w', zipfile.ZIP_DEFLATED) as z:
-    z.write('module/module.prop', 'module.prop')
+S, D = zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED
+with zipfile.ZipFile('dist/Snapture-SystemScreenshot-module.zip', 'w', D) as z:
+    for f in ('module.prop', 'customize.sh',
+              'META-INF/com/google/android/update-binary',
+              'META-INF/com/google/android/updater-script'):
+        z.write('module/' + f, f)
     z.writestr('snapshot_scale', 'full\n')
     z.write('build/overlay/SnaptureScreenshotOverlay.apk',
-            'system/product/overlay/SnaptureScreenshotOverlay.apk', zipfile.ZIP_STORED)
+            'system/product/overlay/SnaptureScreenshotOverlay.apk', S)
     z.write('build/assets/snapshot_full.apk',
-            'system/product/overlay/SnaptureSnapshotOverlay.apk', zipfile.ZIP_STORED)
+            'system/product/overlay/SnaptureSnapshotOverlay.apk', S)
+    for v in ('full', 'low'):
+        z.write('build/assets/snapshot_%s.apk' % v, 'variants/snapshot_%s.apk' % v, S)
 PY2
 
 echo "=== verify ==="

@@ -29,14 +29,14 @@ The module also carries an optional overlay for `config_highResTaskSnapshotScale
 
 - Android 10 or newer (minSdk 29). Tested on Android 17.
 - Root with an `su` binary: KernelSU / KernelSU Next or Magisk. Grant root to Snapture in your root manager.
-- For the system-screenshot module: KernelSU (Next), or a Magisk-compatible module loader that mounts `system/product`.
+- For the system-screenshot module: APatch, KernelSU (Next) or Magisk.
 
 ## Install
 
 1. Download `Snapture-<version>.apk` from [Releases](../../releases) and install it.
 2. Grant Snapture root in your root manager, then open the app. It grants itself the overlay permission (needed for the preview, countdown and flash) through `appops`.
 3. Add the tiles from the app's *Quick Settings tiles* buttons or from the Quick Settings editor.
-4. *(Optional)* To make power + volume down use Snapture, install `Snapture-SystemScreenshot-module-<version>.zip` in KernelSU Manager and reboot.
+4. *(Optional)* To make power + volume down use Snapture, install `Snapture-SystemScreenshot-module-<version>.zip` in your root manager (APatch, KernelSU or Magisk) and reboot. From v1.2 the module has an `updateJson` ([`module/update.json`](module/update.json)), so new versions show up as updates in the root manager, and updates keep your Recents resolution choice.
 
 To check the module after a reboot:
 
@@ -44,7 +44,7 @@ To check the module after a reboot:
 su -c "sh verify-system.sh"   # triggers a system screenshot and checks Snapture saved it
 ```
 
-**To undo:** disable or remove the module in KernelSU Manager and reboot. If Snapture is uninstalled or loses root while the module is active, system screenshots fail with "Couldn't take screenshot" until you do this.
+**To undo:** disable or remove the module in your root manager and reboot. If Snapture is uninstalled or loses root while the module is active, system screenshots fail with "Couldn't take screenshot" until you do this.
 
 ## Building
 
@@ -102,7 +102,7 @@ src/com/mcjosh/snapture/
   TileBase + *TileService    Quick Settings tiles
 overlay/                     framework overlay: screenshot service component
 overlay-snapshot/            framework overlay manifest: Recents snapshot scale (full / low)
-module/                      KernelSU module.prop
+module/                      module.prop, installer (customize.sh), update.json, CHANGELOG.md
 ```
 
 ## How it works (and why)
@@ -116,6 +116,7 @@ module/                      KernelSU module.prop
 
 | App | Module | Highlights |
 |---|---|---|
+| 2.2.0 | v1.2 | Module updates from the root manager (updateJson), choice kept across updates |
 | 2.2.0 | v1.1 | Recents screenshot resolution (Full / Stock / Low) |
 | 2.1.0 | v1.0 | System screenshot service + KernelSU module |
 | 2.0.0 | — | Rewrite: raw capture, MediaStore, preview, long screenshots, timer, editor, new UI (as *Root Screenshot*, `com.muse.rootscreenshot`) |

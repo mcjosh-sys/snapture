@@ -1,6 +1,7 @@
 id=snapture_system_screenshot
 name=Snapture system screenshots
-version=v1.1
-versionCode=2
+version=v1.2
+versionCode=3
 author=McJosh
 description=Routes power + volume-down, Recents and accessibility screenshots to Snapture, and sets the Recents screenshot resolution (switch it in the Snapture app). Disable this module and reboot to restore stock behaviour.
+updateJson=https://raw.githubusercontent.com/mcjosh-sys/snapture/main/module/update.json
